@@ -1,6 +1,6 @@
 # Architecture
 
-Status: In progress (section 3 done). Filled in during the architecture phase; each significant decision links to its ADR.
+Status: In progress (sections 2 and 3 done). Filled in during the architecture phase; each significant decision links to its ADR.
 
 ## 1. Context (C4 level 1)
 
@@ -8,7 +8,39 @@ The system, its users and the external services it depends on.
 
 ## 2. Containers (C4 level 2)
 
-Mobile app, backend, database, file storage and how they communicate.
+Backend: Supabase ([ADR-0001](adr/0001-backend.md)). File storage: pending its own ADR.
+
+```mermaid
+flowchart LR
+    user["Member or admin<br/>(Android phone)"]
+    app["Android app<br/>(sideloaded APK)"]
+    google["Google sign-in"]
+    subgraph supabase["Supabase"]
+        auth["Auth"]
+        api["REST API<br/>(auto-generated)"]
+        db[("Postgres<br/>RLS policies, pg_cron")]
+    end
+    storage[("File storage<br/>(pending ADR)")]
+
+    user --> app
+    app -->|"sign in"| google
+    app -->|"Google token, session"| auth
+    app -->|"HTTPS + JWT"| api
+    api --> db
+    auth --> db
+    app -->|"upload (admin), stream audio"| storage
+```
+
+| Container | Responsibility | Notes |
+|-----------|----------------|-------|
+| Android app | UI (Spanish), playback, transcript view, admin flow, audio compression before upload (FR-25) | Stack not decided yet |
+| Supabase Auth | Google sign-in (FR-1), session tokens (FR-2, FR-3) | Sign-in on a sideloaded APK is validated in #5 |
+| Supabase REST API | Read and write the data model; generated from the Postgres schema | No custom API code |
+| Postgres | Data model ([section 3](#3-data-model)); RLS policies for USER and ADMIN access (FR-21 to FR-23); pg_cron job for expiry (FR-19, FR-20) | Free plan; see ADR-0001 for limits and cost |
+| File storage | Compressed audio files, referenced by `SERMON.audio_ref` | Pending ADR. Must support streaming (FR-7) and deletion on expiry (FR-19) |
+
+- Audio is streamed from file storage directly to the app; it does not pass through the API.
+- How the expiry job also deletes the audio file depends on the storage decision.
 
 ## 3. Data model
 
