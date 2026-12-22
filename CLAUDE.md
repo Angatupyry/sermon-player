@@ -40,7 +40,7 @@ What it does and does not do: [docs/prd.md](docs/prd.md). Requirements have IDs 
 
 ## Current state
 
-- Phase: 1 - Requirements (done) -> next: data model and architecture.
+- Phase: 2 - Architecture. Data model done ([docs/architecture.md](docs/architecture.md) section 3) -> next: backend and storage decisions.
 - Stack: not decided yet. Supabase and Cloudflare R2 are candidates; the decision will be an ADR.
 - Open decisions: backend, hosting, workflow (branches, environments, CI/CD, automated review).
 
