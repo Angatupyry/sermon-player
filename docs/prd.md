@@ -1,6 +1,6 @@
 # Product Requirements Document — Sermon Player (MVP)
 
-Status: Approved for MVP · Owner: Cesar · Last updated: 2026-12-21
+Status: Approved for MVP · Owner: Cesar · Last updated: 2026-12-22
 
 ## 1. Summary
 
@@ -45,7 +45,7 @@ Access is open to anyone who signs in with Google. Each user record keeps a stat
 
 ### 5.2 Browse and search
 - FR-4: The home screen lists available sermons grouped by year, newest first.
-- FR-5: Each list item shows title (if any), preacher, date, series/part (if any) and duration.
+- FR-5: Each list item shows title, preacher, date, part number (if any) and duration.
 - FR-6: Users can search sermons by title and preacher (simple text match, no transcript search).
 
 ### 5.3 Playback
@@ -71,7 +71,7 @@ Access is open to anyone who signs in with Google. Each user record keeps a stat
 - FR-20: Users' favorites and playback positions for that sermon are deleted with it.
 
 ### 5.7 Administration (in-app, ADMIN only)
-- FR-21: The admin can create a sermon from his phone: audio file, title (optional), preacher, date, series name and part number (optional), transcript (optional).
+- FR-21: The admin can create a sermon from his phone: audio file, title, preacher, date, part number (optional), transcript (optional).
 - FR-22: The admin can edit a sermon's metadata and replace or add its transcript.
 - FR-23: The admin can delete a sermon manually.
 - FR-24: The admin sees upload progress and a clear error if the upload fails.
@@ -82,12 +82,12 @@ Access is open to anyone who signs in with Google. Each user record keeps a stat
 
 | Field | Required | Notes |
 |-------|----------|-------|
-| Title | No | Many sermons have no title |
+| Title | Yes | Parts of a series share the same title and differ only by part number |
 | Preacher | Yes | |
 | Date | Yes | Date preached; no Saturday/Sunday field |
-| Series | No | Groups related sermons |
 | Part number | No | e.g. part 1, part 2 |
 | Audio | Yes | Compressed for voice |
+| Duration | Yes | Shown in the list (FR-5); used to mark a sermon as finished (FR-11) |
 | Transcript | No | Markdown |
 | Published at | Yes | Starts the 3-month window |
 | Expires at | Yes | Published at + 3 months |
