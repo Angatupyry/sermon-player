@@ -19,6 +19,7 @@ What it does and does not do: [docs/prd.md](docs/prd.md). Requirements have IDs 
   - Feature level: `specs/<feature>/spec.md` -> `plan.md` -> `tasks.md` -> GitHub issues.
   - Small changes (a bug, a UI tweak): a well-written issue is enough.
 - Decisions are recorded as ADRs in `docs/adr/`. ADRs are never edited after acceptance; a new ADR supersedes an old one.
+- - Branch names: `<type>/<issue-number>-<short-description>` (e.g. `docs/2-data-model`, `feat/12-login`). Types: `feat`, `fix`, `docs`, `chore`.
 
 ## Repository map
 
