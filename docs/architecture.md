@@ -8,7 +8,7 @@ The system, its users and the external services it depends on.
 
 ## 2. Containers (C4 level 2)
 
-Backend: Supabase ([ADR-0001](adr/0001-backend.md)). File storage: pending its own ADR.
+Backend: Supabase ([ADR-0001](adr/0001-backend.md)). Audio storage: Cloudflare R2 ([ADR-0002](adr/0002-audio-storage.md)).
 
 ```mermaid
 flowchart LR
@@ -19,8 +19,9 @@ flowchart LR
         auth["Auth"]
         api["REST API<br/>(auto-generated)"]
         db[("Postgres<br/>RLS policies, pg_cron")]
+        fn["Edge Functions<br/>(signed URLs, file deletion)"]
     end
-    storage[("File storage<br/>(pending ADR)")]
+    storage[("Cloudflare R2<br/>(private bucket)")]
 
     user --> app
     app -->|"sign in"| google
@@ -28,19 +29,23 @@ flowchart LR
     app -->|"HTTPS + JWT"| api
     api --> db
     auth --> db
-    app -->|"upload (admin), stream audio"| storage
+    app -->|"request signed URL"| fn
+    db -->|"expiry job"| fn
+    fn -->|"sign, delete"| storage
+    app -->|"upload (admin), stream audio<br/>via signed URL"| storage
 ```
 
 | Container | Responsibility | Notes |
 |-----------|----------------|-------|
-| Android app | UI (Spanish), playback, transcript view, admin flow, audio compression before upload (FR-25) | Stack not decided yet |
+| Android app | UI (Spanish), playback, transcript view, admin flow, audio format and size validation before upload (FR-25) | Stack not decided yet. Does not encode audio |
 | Supabase Auth | Google sign-in (FR-1), session tokens (FR-2, FR-3) | Sign-in on a sideloaded APK is validated in #5 |
 | Supabase REST API | Read and write the data model; generated from the Postgres schema | No custom API code |
+| Supabase Edge Functions | Issue signed read URLs (signed-in users) and upload URLs (ADMIN only, size checked); delete audio files on expiry or manual deletion | Hold the R2 credentials as secrets |
 | Postgres | Data model ([section 3](#3-data-model)); RLS policies for USER and ADMIN access (FR-21 to FR-23); pg_cron job for expiry (FR-19, FR-20) | Free plan; see ADR-0001 for limits and cost |
-| File storage | Compressed audio files, referenced by `SERMON.audio_ref` | Pending ADR. Must support streaming (FR-7) and deletion on expiry (FR-19) |
+| Cloudflare R2 | Audio files (MP3, M4A/AAC), referenced by `SERMON.audio_ref` | Private bucket; signed read URLs expire after 2 hours. See ADR-0002 |
 
-- Audio is streamed from file storage directly to the app; it does not pass through the API.
-- How the expiry job also deletes the audio file depends on the storage decision.
+- Audio is streamed from R2 directly to the app; it does not pass through the API.
+- The expiry job calls an Edge Function that deletes the audio file in R2, then the sermon row.
 
 ## 3. Data model
 
@@ -186,7 +191,7 @@ erDiagram
 
 - Sign in with Google
 - Browse and play a sermon (streaming, resume position)
-- Admin uploads a sermon (compression, storage)
+- Admin uploads a sermon (validation, storage)
 - Expiry: label in the last 15 days, deletion after 3 months
 
 ## 5. Security and access

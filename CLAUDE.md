@@ -41,8 +41,8 @@ What it does and does not do: [docs/prd.md](docs/prd.md). Requirements have IDs 
 
 ## Current state
 
-- Phase: 2 - Architecture. Data model and containers done ([docs/architecture.md](docs/architecture.md) sections 2 and 3) -> next: storage decision, auth and access design (#5).
-- Backend: Supabase, Free plan ([ADR-0001](docs/adr/0001-backend.md)). File storage: not decided; Cloudflare R2 is a candidate. App stack: not decided.
-- Open decisions: file storage, app stack, hosting, workflow (branches, environments, CI/CD, automated review).
+- Phase: 2 - Architecture. Data model and containers done ([docs/architecture.md](docs/architecture.md) sections 2 and 3) -> next: auth and access design (#5).
+- Backend: Supabase, Free plan ([ADR-0001](docs/adr/0001-backend.md)). Audio storage: Cloudflare R2 ([ADR-0002](docs/adr/0002-audio-storage.md)). App stack: not decided.
+- Open decisions: app stack, hosting, workflow (branches, environments, CI/CD, automated review).
 
 Update this section at the end of each working session.

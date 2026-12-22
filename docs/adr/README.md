@@ -10,3 +10,4 @@ Each ADR records one significant decision: its context, the options considered, 
 | ADR | Title | Status |
 |-----|-------|--------|
 | [0001](0001-backend.md) | Backend | Accepted |
+| [0002](0002-audio-storage.md) | Audio storage and streaming | Accepted |

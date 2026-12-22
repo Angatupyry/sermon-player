@@ -75,7 +75,7 @@ Access is open to anyone who signs in with Google. Each user record keeps a stat
 - FR-22: The admin can edit a sermon's metadata and replace or add its transcript.
 - FR-23: The admin can delete a sermon manually.
 - FR-24: The admin sees upload progress and a clear error if the upload fails.
-- FR-25: Uploaded audio is compressed for voice (mono, low bitrate) before it is stored.
+- FR-25: The admin uploads audio already compressed for voice; the app validates format and maximum size.
 - FR-26: Older sermons (about 10 at the start, then a few per month) are uploaded manually through the same admin flow.
 
 ## 6. Data (per sermon)
